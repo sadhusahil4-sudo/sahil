@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="auth-bg py-5">
+    <div class="card shadow-lg animate-fade-in" style="max-width: 800px; width: 100%; border-radius: 20px; border: none; overflow: hidden;">
+        <div class="row g-0">
+            <div class="col-lg-4 bg-primary d-none d-lg-flex align-items-center justify-content-center p-5 text-white flex-column text-center">
+                <i class="fas fa-university fa-4x mb-4"></i>
+                <h3 class="fw-bold">Join FeesPay</h3>
+                <p class="opacity-75">The most professional way to manage your institution's finances.</p>
+            </div>
+            <div class="col-lg-8 bg-white p-4 p-md-5">
+                <div class="mb-4">
+                    <h3 class="fw-bold text-dark">Create Account</h3>
+                    <p class="text-muted small">Fill in the details to register your school or college.</p>
+                </div>
+
+                <form action="{{ url_for('register') }}" method="POST" class="needs-validation" novalidate>
+                    <div class="row">
+                        <div class="col-12"><h6 class="text-primary fw-bold mb-3 small text-uppercase">Institution Details</h6></div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Institution Name</label>
+                            <input type="text" class="form-control" name="inst_name" required placeholder="e.g. Oxford University">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Type</label>
+                            <select class="form-select" name="inst_type" required>
+                                <option value="" selected disabled>Choose type...</option>
+                                <option value="school">School</option>
+                                <option value="college">College</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Contact Email</label>
+                            <input type="email" class="form-control" name="inst_email" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Phone</label>
+                            <input type="text" class="form-control" name="inst_phone" required>
+                        </div>
+                        <div class="col-12 mb-3">
+                            <label class="form-label">Institution Address</label>
+                            <textarea class="form-control" name="inst_address" rows="2" required placeholder="Full physical address"></textarea>
+                        </div>
+
+                        <div class="col-12 mt-3"><h6 class="text-primary fw-bold mb-3 small text-uppercase">Admin Account</h6></div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Admin Username</label>
+                            <input type="text" class="form-control" name="username" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Admin Email</label>
+                            <input type="email" class="form-control" name="email" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Password</label>
+                            <input type="password" class="form-control" name="password" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Confirm Password</label>
+                            <input type="password" class="form-control" name="confirm_password" required>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg py-3">Register Institution</button>
+                    </div>
+
+                    <div class="mt-4 text-center">
+                        <span class="text-muted small">Already have an account?</span>
+                        <a href="{{ url_for('login') }}" class="text-primary small fw-bold text-decoration-none ms-1">Login here</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

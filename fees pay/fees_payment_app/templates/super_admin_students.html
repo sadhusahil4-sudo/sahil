@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row mb-4 animate-fade-in">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+        <h1 class="h3 mb-0 text-gray-800">Student Directory</h1>
+        <a href="{{ url_for('super_admin_dashboard') }}" class="btn btn-sm btn-outline-primary shadow-sm">
+            <i class="fas fa-arrow-left fa-sm"></i> Back to Dashboard
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Institution Selector Sidebar -->
+    <div class="col-lg-3">
+        <div class="card shadow mb-4 animate-fade-in">
+            <div class="card-header py-3 bg-primary text-white">
+                <h6 class="m-0 font-weight-bold">Institutions</h6>
+            </div>
+            <div class="card-body p-0">
+                <div class="p-3 bg-light border-bottom">
+                    <h6 class="mb-0 small fw-bold text-uppercase text-muted"><i class="fas fa-school me-2"></i>Schools</h6>
+                </div>
+                <div class="list-group list-group-flush">
+                    {% for inst in institutions.school %}
+                    <a href="{{ url_for('super_admin_students', inst_id=inst.id) }}" 
+                       class="list-group-item list-group-item-action {% if selected_inst and selected_inst.id == inst.id %}active{% endif %}">
+                        {{ inst.name }}
+                    </a>
+                    {% else %}
+                    <div class="p-3 text-muted small">No schools registered.</div>
+                    {% endfor %}
+                </div>
+
+                <div class="p-3 bg-light border-bottom border-top mt-2">
+                    <h6 class="mb-0 small fw-bold text-uppercase text-muted"><i class="fas fa-university me-2"></i>Colleges</h6>
+                </div>
+                <div class="list-group list-group-flush">
+                    {% for inst in institutions.college %}
+                    <a href="{{ url_for('super_admin_students', inst_id=inst.id) }}" 
+                       class="list-group-item list-group-item-action {% if selected_inst and selected_inst.id == inst.id %}active{% endif %}">
+                        {{ inst.name }}
+                    </a>
+                    {% else %}
+                    <div class="p-3 text-muted small">No colleges registered.</div>
+                    {% endfor %}
+                </div>
+                
+                <div class="p-3">
+                    <a href="{{ url_for('super_admin_students') }}" class="btn btn-sm btn-outline-secondary w-100">Show All Students</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student List Area -->
+    <div class="col-lg-9">
+        <div class="card shadow mb-4 animate-fade-in" style="animation-delay: 0.1s;">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    {% if selected_inst %}
+                    Students of {{ selected_inst.name }}
+                    {% else %}
+                    All Registered Students
+                    {% endif %}
+                </h6>
+                <span class="badge bg-light text-primary border">{{ students|length }} Students Found</span>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Student Details</th>
+                                <th>Course/Class</th>
+                                <th>Contact</th>
+                                <th>Institution</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for student in students %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="avatar-sm me-3">
+                                            <img src="https://ui-avatars.com/api/?name={{ student.name }}&background=random" class="rounded-circle" width="40">
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold text-dark">{{ student.name }}</div>
+                                            <div class="small text-muted">Roll: {{ student.roll_number }}</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="fw-bold">{{ student.class_course }}</div>
+                                    <div class="small text-muted">{{ student.section_semester }}</div>
+                                </td>
+                                <td>
+                                    <div class="small"><i class="fas fa-phone fa-xs me-1"></i> {{ student.mobile }}</div>
+                                    <div class="small text-muted"><i class="fas fa-envelope fa-xs me-1"></i> {{ student.email or 'N/A' }}</div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-primary border">{{ student.institution_name }}</span>
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('view_student', id=student.id) }}" class="btn btn-sm btn-light border" title="View Profile">
+                                        <i class="fas fa-eye text-primary"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center py-5 text-muted">
+                                    <i class="fas fa-user-slash fa-3x mb-3 opacity-25"></i>
+                                    <p>No students found for the selected criteria.</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.list-group-item.active {
+    background-color: #4361ee;
+    border-color: #4361ee;
+}
+.avatar-sm {
+    width: 40px;
+    height: 40px;
+}
+</style>
+{% endblock %}

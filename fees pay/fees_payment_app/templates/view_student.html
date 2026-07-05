@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-4">
+        <!-- Student Profile Card -->
+        <div class="card shadow mb-4">
+            <div class="card-body text-center">
+                <img src="https://ui-avatars.com/api/?name={{ student.name }}&background=4361ee&color=fff&size=128" alt="Student" class="rounded-circle mb-3 shadow-sm">
+                <h4 class="fw-bold mb-1">{{ student.name }}</h4>
+                <p class="text-muted mb-1">Roll: {{ student.roll_number }}</p>
+                {% if student.admission_no %}
+                <p class="text-muted mb-3">Admission No: {{ student.admission_no }}</p>
+                {% endif %}
+                <div class="badge bg-primary px-3 py-2 mb-3">
+                    {{ student.class_name or student.class_course or '-' }} 
+                    {% if student.section or student.section_semester %}- {{ student.section or student.section_semester }}{% endif %}
+                    {% if student.semester %}({{ student.semester }}){% endif %}
+                </div>
+                {% if student.course_name %}
+                <p class="text-muted mb-3">Course: {{ student.course_name }}</p>
+                {% endif %}
+                <hr>
+                <div class="text-start">
+                    <p class="small mb-1 text-muted">Institution</p>
+                    <p class="fw-bold mb-3">{{ student.institution_name }}</p>
+                    
+                    <p class="small mb-1 text-muted">Contact Info</p>
+                    <p class="mb-1"><i class="fas fa-phone me-2 text-primary"></i> {{ student.mobile }}</p>
+                    <p class="mb-3"><i class="fas fa-envelope me-2 text-primary"></i> {{ student.email or 'N/A' }}</p>
+                    
+                    <p class="small mb-1 text-muted">Parent Info</p>
+                    <p class="mb-3"><i class="fas fa-user-friends me-2 text-primary"></i> {{ student.parent_name }}</p>
+                    
+                    <p class="small mb-1 text-muted">Address</p>
+                    <p class="mb-0"><i class="fas fa-map-marker-alt me-2 text-primary"></i> {{ student.address or 'N/A' }}</p>
+                </div>
+            </div>
+            <div class="card-footer bg-light d-flex justify-content-between">
+                <a href="{{ url_for('edit_student', id=student.id) }}" class="btn btn-sm btn-outline-warning">
+                    <i class="fas fa-edit me-1"></i> Edit Profile
+                </a>
+                <a href="{{ url_for('students') }}" class="btn btn-sm btn-secondary">
+                    Back to List
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <!-- Fees & Payments Tabs -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Financial Records</h6>
+            </div>
+            <div class="card-body">
+                <ul class="nav nav-tabs mb-4" id="studentTabs" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active" id="fees-tab" data-bs-toggle="tab" data-bs-target="#fees" type="button" role="tab">Assigned Fees</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="payments-tab" data-bs-toggle="tab" data-bs-target="#payments" type="button" role="tab">Payment History</button>
+                    </li>
+                </ul>
+                <div class="tab-content" id="studentTabsContent">
+                    <!-- Fees Tab -->
+                    <div class="tab-pane fade show active" id="fees" role="tabpanel">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Category</th>
+                                        <th>Amount</th>
+                                        <th>Installment</th>
+                                        <th>Due Date</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for fee in fees %}
+                                    <tr>
+                                        <td>{{ fee.category_name }}</td>
+                                        <td>₹{{ "{:,.2f}".format(fee.amount) }}</td>
+                                        <td><span class="badge bg-light text-dark border">{{ fee.installment_option|capitalize }}</span></td>
+                                        <td>{{ fee.due_date }}</td>
+                                        <td>
+                                            {% if fee.status == 'paid' %}
+                                            <span class="badge bg-success">Paid</span>
+                                            {% elif fee.status == 'partial' %}
+                                            <span class="badge bg-warning text-dark">Partial</span>
+                                            {% else %}
+                                            <span class="badge bg-danger">Unpaid</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% else %}
+                                    <tr>
+                                        <td colspan="4" class="text-center py-4 text-muted">No fees assigned to this student.</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <!-- Payments Tab -->
+                    <div class="tab-pane fade" id="payments" role="tabpanel">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Category</th>
+                                        <th>Amount Paid</th>
+                                        <th>Method</th>
+                                        <th>Receipt</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for payment in payments %}
+                                    <tr>
+                                        <td>{{ payment.payment_date.strftime('%Y-%m-%d %H:%M') }}</td>
+                                        <td>{{ payment.category_name }}</td>
+                                        <td class="text-success fw-bold">₹{{ "{:,.2f}".format(payment.amount_paid) }}</td>
+                                        <td>{{ payment.payment_method }}</td>
+                                        <td>
+                                            <a href="{{ url_for('receipt', payment_id=payment.id) }}" class="btn btn-sm btn-outline-primary" target="_blank">
+                                                <i class="fas fa-file-invoice"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% else %}
+                                    <tr>
+                                        <td colspan="5" class="text-center py-4 text-muted">No payments recorded for this student.</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="card shadow mb-4 animate-fade-in">
+    <div class="card-header py-3 d-flex justify-content-between align-items-center">
+        <h6 class="m-0 font-weight-bold text-primary">Global Fee Records</h6>
+        <a href="{{ url_for('super_admin_dashboard') }}" class="btn btn-sm btn-light border">Back to Dashboard</a>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>Institution</th>
+                        <th>Student</th>
+                        <th>Category</th>
+                        <th>Total Amount</th>
+                        <th>Status</th>
+                        <th>Academic Year</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for fee in fees %}
+                    <tr>
+                        <td><span class="badge bg-light text-primary border">{{ fee.institution_name }}</span></td>
+                        <td>{{ fee.student_name }}</td>
+                        <td>{{ fee.category_name }}</td>
+                        <td class="fw-bold">₹{{ "{:,.2f}".format(fee.amount) }}</td>
+                        <td>
+                            {% if fee.status == 'paid' %}
+                            <span class="badge bg-paid">Paid</span>
+                            {% elif fee.status == 'partial' %}
+                            <span class="badge bg-partial">Partial</span>
+                            {% else %}
+                            <span class="badge bg-unpaid">Unpaid</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ fee.academic_year }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center py-4 text-muted">No fee records found in the platform yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

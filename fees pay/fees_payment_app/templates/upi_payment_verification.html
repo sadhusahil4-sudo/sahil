@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Receipt - {{ fee.category_name }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow rounded-4 animate-fade-in">
+                <div class="card-header bg-white py-4 border-0 text-center">
+                    <i class="fas fa-cloud-upload-alt fa-3x text-primary mb-2"></i>
+                    <h4 class="fw-800 text-dark mb-1">Upload Payment Receipt</h4>
+                    <p class="text-muted small">Upload your payment screenshot to get confirmation</p>
+                </div>
+                <div class="card-body px-4 pb-5">
+                    <div class="p-4 bg-light rounded-4 mb-4">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Student:</span>
+                            <span class="fw-bold text-dark">{{ fee.student_name }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Fee Type:</span>
+                            <span class="fw-bold text-dark">{{ fee.category_name }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between pt-2 border-top">
+                            <span class="fw-bold text-dark">Amount:</span>
+                            <span class="h4 fw-800 text-primary mb-0">₹{{ "{:,.2f}".format(fee.remaining) }}</span>
+                        </div>
+                    </div>
+
+                    <form action="{{ url_for('upi_payment_verification', student_id=student_id, fee_id=fee.id) }}" method="POST" enctype="multipart/form-data">
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Amount Paid (₹)</label>
+                            <div class="input-group input-group-lg">
+                                <span class="input-group-text bg-white border-end-0">₹</span>
+                                <input type="number" step="0.01" name="amount" class="form-control border-start-0 ps-0" 
+                                       max="{{ fee.remaining }}" value="{{ fee.remaining }}" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">UPI Transaction ID</label>
+                            <input type="text" name="transaction_id" class="form-control" 
+                                   placeholder="Enter your transaction ID" required>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Upload Payment Screenshot/Receipt</label>
+                            <input type="file" name="receipt" class="form-control" accept="image/*,.pdf" required>
+                            <small class="text-muted">Accepts JPG, PNG, PDF files</small>
+                        </div>
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg shadow py-3">
+                                <i class="fas fa-check-circle me-2"></i>Submit & Get Receipt
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="text-center mt-4">
+                        <a href="{{ url_for('student_portal_dashboard', student_id=student_id) }}" class="text-muted text-decoration-none small">
+                            <i class="fas fa-arrow-left me-1"></i> Back to Dashboard
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

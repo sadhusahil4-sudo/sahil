@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Institution Dashboard</h1>
+    <div>
+        <a href="{{ url_for('add_student') }}" class="btn btn-sm btn-primary shadow-sm"><i class="fas fa-plus fa-sm text-white-50"></i> Add Student</a>
+    </div>
+</div>
+
+<!-- Stats Row -->
+<div class="row animate-fade-in">
+    <div class="col-xl-4 col-md-6 mb-4">
+        <div class="card stat-card border-start-primary h-100 py-2">
+            <div class="card-body">
+                <div class="stat-label">Total Students</div>
+                <div class="stat-value">{{ stats.students }}</div>
+                <div class="stat-icon"><i class="fas fa-user-graduate"></i></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-4 col-md-6 mb-4">
+        <div class="card stat-card border-start-success h-100 py-2">
+            <div class="card-body">
+                <div class="stat-label">Total Collection</div>
+                <div class="stat-value">₹{{ "{:,.2f}".format(stats.collection) }}</div>
+                <div class="stat-icon"><i class="fas fa-wallet"></i></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-4 col-md-6 mb-4">
+        <div class="card stat-card border-start-warning h-100 py-2">
+            <div class="card-body">
+                <div class="stat-label">Pending Fees</div>
+                <div class="stat-value">₹{{ "{:,.2f}".format(stats.pending) }}</div>
+                <div class="stat-icon"><i class="fas fa-clock"></i></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row animate-fade-in" style="animation-delay: 0.1s;">
+    <!-- Recent Payments -->
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow mb-4 h-100">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                <h6 class="m-0 font-weight-bold text-primary">Recent Payments</h6>
+                <a href="{{ url_for('payments') }}" class="btn btn-sm btn-link">View All</a>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Amount</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for payment in recent_payments %}
+                            <tr>
+                                <td>{{ payment.student_name }}</td>
+                                <td>₹{{ "{:,.2f}".format(payment.amount_paid) }}</td>
+                                <td>{{ payment.payment_date.strftime('%Y-%m-%d') }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="3" class="text-center text-muted">No recent payments.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload & Manage Files -->
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow mb-4 h-100">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                <h6 class="m-0 font-weight-bold text-primary">Upload & Manage Files</h6>
+            </div>
+            <div class="card-body">
+                <!-- Upload Form -->
+                <form action="{{ url_for('upload_institution_file') }}" method="POST" enctype="multipart/form-data" class="mb-4 p-3 bg-light rounded-3">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Select File</label>
+                        <input type="file" name="file" class="form-control" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg" required>
+                        <small class="text-muted">Accepts: PDF, Word, Excel, Images</small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Title</label>
+                        <input type="text" name="title" class="form-control" placeholder="File title" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Course (Optional)</label>
+                        <select name="course_name" class="form-select">
+                            <option value="">All Courses</option>
+                            {% for course in courses %}
+                            <option value="{{ course.course_name }}">{{ course.course_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Student (Optional)</label>
+                        <select name="student_id" class="form-select">
+                            <option value="">All Students</option>
+                            {% for student in students %}
+                            <option value="{{ student.id }}">{{ student.name }} ({{ student.roll_number }}){% if student.course_name %} - {{ student.course_name }}{% endif %}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Description (Optional)</label>
+                        <textarea name="description" class="form-control" rows="2" placeholder="Brief description"></textarea>
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-upload me-2"></i>Upload File
+                        </button>
+                    </div>
+                </form>
+
+                <!-- File List -->
+                <div class="mt-4">
+                    <h6 class="fw-bold text-secondary mb-3">Recently Uploaded Files</h6>
+                    {% if institution_files %}
+                    <div class="list-group">
+                        {% for file in institution_files %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div class="d-flex align-items-center">
+                                {% if file.file_type == 'pdf' %}
+                                <i class="fas fa-file-pdf text-danger me-3 fa-lg"></i>
+                                {% elif file.file_type in ['doc', 'docx'] %}
+                                <i class="fas fa-file-word text-primary me-3 fa-lg"></i>
+                                {% elif file.file_type in ['xls', 'xlsx'] %}
+                                <i class="fas fa-file-excel text-success me-3 fa-lg"></i>
+                                {% elif file.file_type in ['png', 'jpg', 'jpeg'] %}
+                                <i class="fas fa-file-image text-info me-3 fa-lg"></i>
+                                {% else %}
+                                <i class="fas fa-file text-secondary me-3 fa-lg"></i>
+                                {% endif %}
+                                <div>
+                                    <h6 class="mb-0 fw-semibold">{{ file.title }}</h6>
+                                    <small class="text-muted">
+                                        {{ file.created_at.strftime('%Y-%m-%d %H:%M') }} • Uploaded by {{ file.uploaded_by_name }}
+                                        {% if file.course_id %}
+                                        <br><span class="badge bg-info text-dark">{{ file.course_id }}</span>
+                                        {% endif %}
+                                        {% if file.student_name %}
+                                        <br><span class="badge bg-primary">{{ file.student_name }}</span>
+                                        {% endif %}
+                                    </small>
+                                </div>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <a href="{{ url_for('download_institution_file', file_id=file.id) }}" class="btn btn-sm btn-outline-primary" title="Download">
+                                    <i class="fas fa-download"></i>
+                                </a>
+                                <form action="{{ url_for('delete_institution_file', file_id=file.id) }}" method="POST" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this file?');" title="Delete">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4 text-muted">
+                        <i class="fas fa-folder-open fa-3x mb-3"></i>
+                        <p class="mb-0">No files uploaded yet.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row animate-fade-in" style="animation-delay: 0.2s;">
+    <div class="col-lg-12">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Quick Actions</h6>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <a href="{{ url_for('fees') }}" class="btn btn-outline-primary w-100 text-start">
+                            <i class="fas fa-file-invoice-dollar me-2"></i> Manage Fees
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{{ url_for('reports') }}" class="btn btn-outline-info w-100 text-start">
+                            <i class="fas fa-chart-line me-2"></i> View Reports
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{{ url_for('payment_verifications') }}" class="btn btn-outline-warning w-100 text-start">
+                            <i class="fas fa-check-double me-2"></i> Verify Payments
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{{ url_for('settings') }}" class="btn btn-outline-secondary w-100 text-start">
+                            <i class="fas fa-cog me-2"></i> Settings
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

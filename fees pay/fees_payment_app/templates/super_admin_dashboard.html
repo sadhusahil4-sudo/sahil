@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4 animate-fade-in">
+    <h1 class="h3 mb-0 text-gray-800">Super Admin Command Center</h1>
+    <div>
+        <a href="{{ url_for('platform_settings') }}" class="btn btn-sm btn-outline-primary shadow-sm me-2"><i class="fas fa-cog fa-sm"></i> Platform Settings</a>
+        <button onclick="window.print()" class="btn btn-sm btn-primary shadow-sm"><i class="fas fa-download fa-sm text-white-50"></i> Global Report</button>
+    </div>
+</div>
+
+<!-- Stats Row -->
+<div class="row animate-fade-in">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <a href="{{ url_for('super_admin_dashboard') }}" class="text-decoration-none">
+            <div class="card stat-card border-start-primary h-100 py-2">
+                <div class="card-body">
+                    <div class="stat-label">Total Institutions</div>
+                    <div class="stat-value">{{ stats.total_inst }}</div>
+                    <div class="stat-icon"><i class="fas fa-university"></i></div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <a href="{{ url_for('super_admin_students') }}" class="text-decoration-none">
+            <div class="card stat-card border-start-success h-100 py-2">
+                <div class="card-body">
+                    <div class="stat-label">Total Students</div>
+                    <div class="stat-value">{{ stats.total_students }}</div>
+                    <div class="stat-icon"><i class="fas fa-user-graduate"></i></div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <a href="{{ url_for('super_admin_payments') }}" class="text-decoration-none">
+            <div class="card stat-card border-start-info h-100 py-2">
+                <div class="card-body">
+                    <div class="stat-label">Platform Revenue</div>
+                    <div class="stat-value">₹{{ "{:,.2f}".format(stats.total_collection) }}</div>
+                    <div class="stat-icon"><i class="fas fa-dollar-sign"></i></div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <a href="{{ url_for('super_admin_fees') }}" class="text-decoration-none">
+            <div class="card stat-card border-start-warning h-100 py-2">
+                <div class="card-body">
+                    <div class="stat-label">Global Pending Fees</div>
+                    <div class="stat-value">₹{{ "{:,.2f}".format(stats.global_pending) }}</div>
+                    <div class="stat-icon"><i class="fas fa-clock"></i></div>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<div class="row animate-fade-in" style="animation-delay: 0.1s;">
+    <!-- Institutions Management -->
+    <div class="col-lg-8">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                <h6 class="m-0 font-weight-bold text-primary">Institution Management</h6>
+                <span class="badge bg-light text-primary border">{{ institutions|length }} Registered</span>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Institution</th>
+                                <th>Students</th>
+                                <th>Total Collected</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for inst in institutions %}
+                            <tr>
+                                <td>
+                                    <div class="fw-bold text-dark">{{ inst.name }}</div>
+                                    <div class="small text-muted">{{ inst.contact_email }}</div>
+                                </td>
+                                <td class="text-center">{{ inst.student_count }}</td>
+                                <td class="fw-bold text-success">₹{{ "{:,.2f}".format(inst.collected) }}</td>
+                                <td>
+                                    {% if inst.status == 'approved' %}
+                                    <span class="badge bg-paid">Approved</span>
+                                    {% elif inst.status == 'pending' %}
+                                    <span class="badge bg-partial">Pending</span>
+                                    {% else %}
+                                    <span class="badge bg-unpaid">Blocked</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="dropdown no-arrow">
+                                        <button class="btn btn-sm btn-light border dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                            Manage
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                                            {% if inst.status == 'pending' or inst.status == 'blocked' %}
+                                            <li><a class="dropdown-item text-success" href="{{ url_for('approve_institution', id=inst.id) }}"><i class="fas fa-check-circle me-2"></i>Approve</a></li>
+                                            {% endif %}
+                                            {% if inst.status != 'blocked' %}
+                                            <li><a class="dropdown-item text-danger" href="{{ url_for('block_institution', id=inst.id) }}"><i class="fas fa-ban me-2"></i>Block</a></li>
+                                            {% endif %}
+                                            <li><hr class="dropdown-divider"></li>
+                                            <li><a class="dropdown-item" href="{{ url_for('super_admin_students', inst_id=inst.id) }}"><i class="fas fa-user-graduate me-2"></i>View Students</a></li>
+                                            <li><a class="dropdown-item" href="#"><i class="fas fa-eye me-2"></i>View Details</a></li>
+                                        </ul>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Global Reports Mini -->
+    <div class="col-lg-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Top Institutions (Revenue)</h6>
+            </div>
+            <div class="card-body">
+                {% for rep in reports.by_institution %}
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="small fw-bold">{{ rep.name }}</span>
+                        <span class="small text-muted">₹{{ "{:,.2f}".format(rep.total) }}</span>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        {% set percent = (rep.total / stats.total_collection * 100) if stats.total_collection > 0 else 0 %}
+                        <div class="progress-bar bg-primary" role="progressbar" style="width: {{ percent }}%"></div>
+                    </div>
+                </div>
+                {% else %}
+                <p class="text-center text-muted small py-5">No collection data available yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Quick Platform Settings -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Platform Status</h6>
+            </div>
+            <div class="card-body">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <span class="small">System Status</span>
+                    <span class="badge bg-success">Operational</span>
+                </div>
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <span class="small">New Registrations</span>
+                    <span class="badge bg-primary">Enabled</span>
+                </div>
+                <hr>
+                <a href="{{ url_for('platform_settings') }}" class="btn btn-sm btn-outline-dark w-100">Configure Platform</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

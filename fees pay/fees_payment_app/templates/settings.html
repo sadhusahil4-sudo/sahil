@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">UPI Payment Settings</h6>
+            </div>
+            <div class="card-body">
+                <form action="{{ url_for('settings') }}" method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">UPI ID</label>
+                        <input type="text" class="form-control" name="upi_id" 
+                               value="{{ institution.upi_id or '' }}" 
+                               placeholder="e.g. college@upi" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Merchant Name (Display Name)</label>
+                        <input type="text" class="form-control" name="upi_name" 
+                               value="{{ institution.upi_name or '' }}" 
+                               placeholder="e.g. ABC College" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Save UPI Settings</button>
+                </form>
+            </div>
+        </div>
+
+        {% if institution and institution.upi_id %}
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">UPI QR Code</h6>
+            </div>
+            <div class="card-body text-center">
+                <p class="text-muted mb-3">Students can scan this QR code to make payments to your institution</p>
+                <img src="{{ url_for('generate_upi_qr') }}" alt="UPI QR Code" class="img-fluid" style="max-width: 300px;">
+                <div class="mt-3">
+                    <a href="{{ url_for('generate_upi_qr', download=1) }}" class="btn btn-outline-primary btn-sm">
+                    <i class="fas fa-download me-1"></i> Download QR Code
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Account Settings</h6>
+            </div>
+            <div class="card-body">
+                <form>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Username</label>
+                            <input type="text" class="form-control" value="{{ session.username }}" disabled>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Role</label>
+                            <input type="text" class="form-control" value="{{ session.role|upper }}" disabled>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" class="form-control" placeholder="Enter your email">
+                    </div>
+                    <hr>
+                    <h5 class="mb-3">Change Password</h5>
+                    <div class="mb-3">
+                        <label class="form-label">Current Password</label>
+                        <input type="password" class="form-control">
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">New Password</label>
+                            <input type="password" class="form-control">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Confirm New Password</label>
+                            <input type="password" class="form-control">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Update Profile</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        {% if session.role == 'institution_admin' %}
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Institution Profile</h6>
+            </div>
+            <div class="card-body text-center">
+                <i class="fas fa-university fa-4x text-gray-300 mb-3"></i>
+                <h5 class="fw-bold">My Institution</h5>
+                <p class="text-muted small">Update your institution details, logo, and contact information.</p>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Notifications</h6>
+            </div>
+            <div class="card-body">
+                <div class="form-check form-switch mb-2">
+                    <input class="form-check-input" type="checkbox" checked>
+                    <label class="form-check-label">Email on payment received</label>
+                </div>
+                <div class="form-check form-switch mb-2">
+                    <input class="form-check-input" type="checkbox">
+                    <label class="form-check-label">SMS on fee assignment</label>
+                </div>
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" checked>
+                    <label class="form-check-label">Weekly financial report</label>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

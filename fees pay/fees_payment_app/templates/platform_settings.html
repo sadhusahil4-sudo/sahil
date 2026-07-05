@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="animate-fade-in">
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0 text-gray-800">Platform Settings</h1>
+        <a href="{{ url_for('super_admin_dashboard') }}" class="btn btn-sm btn-light border"><i class="fas fa-arrow-left me-2"></i>Back to Dashboard</a>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">General Configuration</h6>
+                </div>
+                <div class="card-body">
+                    <form action="{{ url_for('platform_settings') }}" method="POST">
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label">Platform Name</label>
+                                <input type="text" class="form-control" value="FeesPay" name="platform_name">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Support Email</label>
+                                <input type="email" class="form-control" value="support@feespay.com" name="support_email">
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">Currency Symbol</label>
+                            <select class="form-select" name="currency">
+                                <option value="USD" selected>USD ($)</option>
+                                <option value="INR">INR (₹)</option>
+                                <option value="EUR">EUR (€)</option>
+                                <option value="GBP">GBP (£)</option>
+                            </select>
+                        </div>
+
+                        <hr>
+                        <h5 class="mb-3">Institution Policies</h5>
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" checked id="autoApprove">
+                            <label class="form-check-label" for="autoApprove">Auto-approve new institutions (Not Recommended)</label>
+                        </div>
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" checked id="allowStaff">
+                            <label class="form-check-label" for="allowStaff">Allow institutions to add staff members</label>
+                        </div>
+
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-primary px-4">Save All Changes</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">System Information</h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <p class="small text-muted mb-1 text-uppercase fw-bold">App Version</p>
+                        <p class="fw-bold">v1.0.2-stable</p>
+                    </div>
+                    <div class="mb-3">
+                        <p class="small text-muted mb-1 text-uppercase fw-bold">Database Engine</p>
+                        <p class="fw-bold">MySQL 8.0</p>
+                    </div>
+                    <div class="mb-3">
+                        <p class="small text-muted mb-1 text-uppercase fw-bold">Last System Backup</p>
+                        <p class="text-success fw-bold">Today, 04:00 AM</p>
+                    </div>
+                    <hr>
+                    <button class="btn btn-sm btn-outline-danger w-100 mb-2">Clear System Cache</button>
+                    <button class="btn btn-sm btn-danger w-100">Maintenance Mode</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

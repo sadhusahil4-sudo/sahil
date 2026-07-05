@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Payment Receipt - #{{ data.receipt_number }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    {% if success %}
+    <div class="row justify-content-center mb-4 d-print-none">
+        <div class="col-lg-6 text-center">
+            <div class="bg-success text-white rounded-circle d-inline-block p-4 mb-4 shadow animate-fade-in" style="width: 100px; height: 100px;">
+                <i class="fas fa-check fa-3x"></i>
+            </div>
+            <h2 class="fw-800 text-dark">Payment Successful!</h2>
+            <p class="text-muted">Your payment has been recorded and your fee status updated.</p>
+            <div class="d-flex gap-2 justify-content-center">
+                <button onclick="window.print()" class="btn btn-primary shadow">
+                    <i class="fas fa-print me-2"></i>Download / Print Receipt
+                </button>
+                <a href="{{ url_for('student_portal_dashboard', student_id=data.student_id) }}" class="btn btn-outline-dark">
+                    Return to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden" id="printableArea">
+                <div class="card-header bg-primary text-white py-5 text-center position-relative">
+                    <h3 class="fw-800 mb-1">OFFICIAL FEE RECEIPT</h3>
+                    <p class="mb-0 opacity-75">#{{ data.receipt_number }}</p>
+                    <div class="position-absolute bottom-0 start-50 translate-middle-x bg-white rounded-pill px-4 py-1 text-primary shadow-sm small fw-bold" style="margin-bottom: -15px;">
+                        Electronic Copy
+                    </div>
+                </div>
+                <div class="card-body p-5">
+                    <div class="row mb-5">
+                        <div class="col-sm-6">
+                            <h5 class="fw-bold text-dark mb-1">{{ data.inst_name }}</h5>
+                            <p class="text-muted small mb-0"><i class="fas fa-map-marker-alt me-1"></i> {{ data.inst_address }}</p>
+                            <p class="text-muted small mb-0"><i class="fas fa-envelope me-1"></i> {{ data.contact_email }}</p>
+                        </div>
+                        <div class="col-sm-6 text-sm-end mt-3 mt-sm-0">
+                            <p class="text-muted small text-uppercase fw-bold mb-1">Date Issued</p>
+                            <p class="fw-bold text-dark mb-0">{{ data.payment_date.strftime('%d %b, %Y %I:%M %p') }}</p>
+                        </div>
+                    </div>
+
+                    <div class="p-4 bg-light rounded-4 mb-5">
+                        <div class="row">
+                            <div class="col-sm-6 mb-3 mb-sm-0">
+                                <p class="text-muted small text-uppercase fw-bold mb-1">Student Name</p>
+                                <h6 class="fw-bold text-dark mb-0">{{ data.student_name }}</h6>
+                                <p class="text-muted small mb-0">Roll No: {{ data.roll_number }}</p>
+                            </div>
+                            <div class="col-sm-6 text-sm-end">
+                                <p class="text-muted small text-uppercase fw-bold mb-1">Class / Course</p>
+                                <h6 class="fw-bold text-dark mb-0">{{ data.class_name or data.course_name or data.class_course or '-' }}</h6>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive mb-5">
+                        <table class="table table-borderless">
+                            <thead>
+                                <tr class="border-bottom">
+                                    <th class="ps-0 text-muted small text-uppercase">Fee Description</th>
+                                    <th class="text-end text-muted small text-uppercase">Amount Paid</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-bottom">
+                                    <td class="ps-0 py-3">
+                                        <h6 class="fw-bold text-dark mb-0">{{ data.category_name }}</h6>
+                                        <p class="text-muted extra-small mb-0">Method: {{ data.payment_method }} | TXID: {{ data.transaction_id or 'N/A' }}</p>
+                                    </td>
+                                    <td class="text-end py-3">
+                                        <h6 class="fw-bold text-dark mb-0">₹{{ "{:,.2f}".format(data.amount_paid) }}</h6>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="row justify-content-end">
+                        <div class="col-md-5">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted small">Total Fee Amount:</span>
+                                <span class="fw-bold text-dark">₹{{ "{:,.2f}".format(data.total_fee) }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted small">Amount Paid Now:</span>
+                                <span class="fw-bold text-success">₹{{ "{:,.2f}".format(data.amount_paid) }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between pt-2 border-top">
+                                <span class="fw-bold text-dark">Remaining Balance:</span>
+                                <span class="h6 fw-800 text-danger mb-0">₹{{ "{:,.2f}".format(data.remaining) }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-5 pt-5 border-top text-center">
+                        <p class="text-muted small mb-0">This is a computer generated receipt and does not require a physical signature.</p>
+                        <p class="text-muted extra-small">Powered by FeesPay platform.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+@media print {
+    .d-print-none { display: none !important; }
+    body { background: white !important; padding: 0 !important; }
+    .card { box-shadow: none !important; border: 1px solid #eee !important; }
+    .container { max-width: 100% !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
+}
+</style>
+{% endblock %}

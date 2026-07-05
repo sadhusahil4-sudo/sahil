@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Student Fee Portal - Choose Institution{% endblock %}
+
+{% block content %}
+<div class="container py-5 animate-fade-in">
+    <div class="text-center mb-5">
+        <h1 class="fw-800 text-dark">Student Fee Portal</h1>
+        <p class="text-muted">Select your institution type to continue</p>
+    </div>
+
+    {% if not type %}
+    <div class="row g-4 justify-content-center">
+        <div class="col-md-5">
+            <a href="{{ url_for('student_institutions', institution_type='school') }}" class="text-decoration-none">
+                <div class="card h-100 border-0 shadow hover-lift p-4 text-center">
+                    <div class="bg-primary-light text-primary p-4 rounded-circle d-inline-block mb-4 mx-auto" style="width: 100px; height: 100px; background: rgba(67, 97, 238, 0.1);">
+                        <i class="fas fa-school fa-3x"></i>
+                    </div>
+                    <h3 class="fw-bold text-dark">School</h3>
+                    <p class="text-muted">Fees management for primary and secondary schools.</p>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-5">
+            <a href="{{ url_for('student_institutions', institution_type='college') }}" class="text-decoration-none">
+                <div class="card h-100 border-0 shadow hover-lift p-4 text-center">
+                    <div class="bg-primary-light text-primary p-4 rounded-circle d-inline-block mb-4 mx-auto" style="width: 100px; height: 100px; background: rgba(67, 97, 238, 0.1);">
+                        <i class="fas fa-university fa-3x"></i>
+                    </div>
+                    <h3 class="fw-bold text-dark">College</h3>
+                    <p class="text-muted">Fee payments for higher education and universities.</p>
+                </div>
+            </a>
+        </div>
+    </div>
+    {% else %}
+    <div class="mb-4 d-flex align-items-center justify-content-between gap-3">
+        <a href="{{ url_for('student_portal') }}" class="btn btn-light border">
+            <i class="fas fa-arrow-left me-2"></i> Change Type
+        </a>
+        <div class="flex-grow-1">
+            <select id="instDropdown" class="form-select form-select-lg shadow-sm border-primary">
+                <option value="" selected disabled>Search your {{ type }} by name...</option>
+                {% for inst in institutions %}
+                <option value="{{ url_for('student_verify', inst_id=inst.id) }}">{{ inst.name }} - {{ inst.address }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+
+    <div class="row g-4" id="instGrid">
+        {% for inst in institutions %}
+        <div class="col-md-4 inst-card">
+            <div class="card h-100 border-0 shadow-sm p-3 hover-lift">
+                <div class="card-body">
+                    <h5 class="fw-bold text-dark mb-2 inst-name">{{ inst.name }}</h5>
+                    <p class="text-muted small mb-4"><i class="fas fa-map-marker-alt me-2 text-primary"></i>{{ inst.address }}</p>
+                    <a href="{{ url_for('student_verify', inst_id=inst.id) }}" class="btn btn-primary w-100">Select Institution</a>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12 text-center py-5">
+            <p class="text-muted">No registered {{ type }}s found in our database.</p>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+
+<script>
+document.getElementById('instDropdown')?.addEventListener('change', function(e) {
+    if (this.value) {
+        window.location.href = this.value;
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                <h6 class="m-0 font-weight-bold text-primary">Upload Students via Excel</h6>
+                <a href="{{ url_for('download_sample_excel') }}" class="btn btn-sm btn-success">
+                    <i class="bi bi-download"></i> Download Sample Excel
+                </a>
+            </div>
+            <div class="card-body">
+                <form action="{{ url_for('upload_students_excel') }}" method="POST" enctype="multipart/form-data" class="needs-validation" novalidate>
+                    <div class="mb-3">
+                        <label for="excelFile" class="form-label">Select Excel File (.xlsx or .xls)</label>
+                        <input class="form-control" type="file" id="excelFile" name="excelFile" accept=".xlsx, .xls" required>
+                        <div class="form-text">Please upload an Excel file containing student details. The file should have columns like 'name', 'roll_number', 'class_course', 'section_semester', 'parent_name', 'mobile', 'email', 'address'.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Handle Duplicate Roll Numbers:</label>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="duplicate_action" id="skipDuplicates" value="skip" checked>
+                            <label class="form-check-label" for="skipDuplicates">
+                                Skip duplicates (default)
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="duplicate_action" id="updateDuplicates" value="update">
+                            <label class="form-check-label" for="updateDuplicates">
+                                Update existing student information
+                            </label>
+                        </div>
+                    </div>
+                    <div class="mt-4 border-top pt-3 d-flex justify-content-end">
+                        <a href="{{ url_for('students') }}" class="btn btn-secondary me-2">Cancel</a>
+                        <button type="submit" class="btn btn-primary px-4">Upload Students</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

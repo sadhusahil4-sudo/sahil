@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Financial Reports</h1>
+    <button onclick="window.print()" class="btn btn-sm btn-primary shadow-sm"><i class="fas fa-print fa-sm text-white-50"></i> Print Report</button>
+</div>
+
+<div class="row">
+    <!-- Collection by Category -->
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Collection by Category</h6>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th class="text-end">Total Collected</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in report_data.by_category %}
+                            <tr>
+                                <td>{{ item.name }}</td>
+                                <td class="text-end fw-bold">₹{{ "{:,.2f}".format(item.total) }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="2" class="text-center text-muted">No data available</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fee Status Summary -->
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Fee Status Summary</h6>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    {% for item in report_data.status_counts %}
+                    <div class="col-4">
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ item.count }}</div>
+                        <div class="text-xs font-weight-bold text-{{ 'success' if item.status == 'paid' else 'warning' if item.status == 'partial' else 'danger' }} text-uppercase mb-1">
+                            {{ item.status }}
+                        </div>
+                    </div>
+                    {% else %}
+                    <p class="text-muted">No status data available</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Daily Collection -->
+    <div class="col-12 mb-4">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Daily Collection (Last 7 Days)</h6>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th class="text-end">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in report_data.daily_collection %}
+                            <tr>
+                                <td>{{ item.date.strftime('%d %b, %Y') }}</td>
+                                <td class="text-end fw-bold text-success">+ ₹{{ "{:,.2f}".format(item.total) }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="2" class="text-center text-muted">No transactions in the last 7 days</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

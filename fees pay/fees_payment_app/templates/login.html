@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="auth-bg">
+    <div class="auth-card animate-fade-in">
+        <div class="text-center mb-4">
+            <div class="auth-logo">
+                <i class="fas fa-graduation-cap"></i>
+            </div>
+            <h3 class="fw-bold">Login to FeesPay</h3>
+            <p class="text-muted small">Admin, Staff, or Student Login</p>
+        </div>
+        
+        <form action="{{ url_for('login') }}" method="POST" class="needs-validation" novalidate>
+            <div class="mb-3">
+                <label for="identifier" class="form-label">Username / Email / Roll No</label>
+                <input type="text" class="form-control" id="identifier" name="identifier" required placeholder="Enter your credentials">
+            </div>
+            
+            <div class="mb-4">
+                <div class="d-flex justify-content-between">
+                    <label for="password" class="form-label">Password</label>
+                    <a href="#" class="small text-primary text-decoration-none">Forgot?</a>
+                </div>
+                <input type="password" class="form-control" id="password" name="password" required placeholder="Enter password">
+            </div>
+            
+            <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-primary btn-lg shadow-sm">Sign In</button>
+            </div>
+        </form>
+
+        <div class="mt-4 p-3 bg-light rounded-3 border-start border-primary border-4 animate-fade-in" style="animation-delay: 0.2s;">
+            <p class="mb-1 fw-bold text-dark small"><i class="fas fa-info-circle text-primary me-2"></i>Are you a Student?</p>
+            <p class="mb-0 text-muted extra-small">Use your <strong>Roll Number</strong> and <strong>Mobile Number</strong> to check your fees.</p>
+        </div>
+        
+        <div class="mt-4 text-center">
+            <span class="text-muted small">New institution?</span>
+            <a href="{{ url_for('register') }}" class="text-primary small fw-bold text-decoration-none ms-1">Create Account</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

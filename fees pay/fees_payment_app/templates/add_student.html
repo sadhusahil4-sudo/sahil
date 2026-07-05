@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Add New Student</h6>
+            </div>
+            <div class="card-body">
+                <form action="{{ url_for('add_student') }}" method="POST" class="needs-validation" novalidate>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="name" class="form-label">Full Name</label>
+                            <input type="text" class="form-control" id="name" name="name" required>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="roll" class="form-label">Roll Number</label>
+                            <input type="text" class="form-control" id="roll" name="roll" required>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="admission_no" class="form-label">Admission No.</label>
+                            <input type="text" class="form-control" id="admission_no" name="admission_no">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="class" class="form-label">Class</label>
+                            <select class="form-select" id="class" name="class" required>
+                                <option value="" selected disabled>Select Class...</option>
+                                <option value="1st">1st</option>
+                                <option value="2nd">2nd</option>
+                                <option value="3rd">3rd</option>
+                                <option value="4th">4th</option>
+                                <option value="5th">5th</option>
+                                <option value="6th">6th</option>
+                                <option value="7th">7th</option>
+                                <option value="8th">8th</option>
+                                <option value="9th">9th</option>
+                                <option value="10th">10th</option>
+                                <option value="11th Science">11th Science</option>
+                                <option value="11th Commerce">11th Commerce</option>
+                                <option value="11th Arts">11th Arts</option>
+                                <option value="12th Science">12th Science</option>
+                                <option value="12th Commerce">12th Commerce</option>
+                                <option value="12th Arts">12th Arts</option>
+                                <option value="BCA">BCA</option>
+                                <option value="BSc IT">BSc IT</option>
+                                <option value="BBA">BBA</option>
+                                <option value="B.Com">B.Com</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="course_name" class="form-label">Course Name (Optional)</label>
+                            <input type="text" class="form-control" id="course_name" name="course_name">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="section" class="form-label">Section</label>
+                            <input type="text" class="form-control" id="section" name="section">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="semester" class="form-label">Semester (Optional)</label>
+                            <input type="text" class="form-control" id="semester" name="semester">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="parent" class="form-label">Parent / Guardian Name</label>
+                            <input type="text" class="form-control" id="parent" name="parent" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="mobile" class="form-label">Mobile Number</label>
+                            <input type="text" class="form-control" id="mobile" name="mobile" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="email" class="form-label">Email Address</label>
+                            <input type="email" class="form-control" id="email" name="email">
+                        </div>
+                        <div class="col-12 mb-3">
+                            <label for="address" class="form-label">Home Address</label>
+                            <textarea class="form-control" id="address" name="address" rows="3"></textarea>
+                        </div>
+                    </div>
+                    <div class="mt-4 border-top pt-3 d-flex justify-content-end">
+                        <a href="{{ url_for('students') }}" class="btn btn-secondary me-2">Cancel</a>
+                        <button type="submit" class="btn btn-primary px-4">Save Student</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}Student Directory - {{ inst.name }}{% endblock %}
+
+{% block content %}
+<div class="container py-5 animate-fade-in">
+    <div class="mb-4 d-flex align-items-center justify-content-between">
+        <div>
+            <h2 class="fw-800 text-dark mb-1">Student Directory</h2>
+            <p class="text-muted small"><i class="fas fa-university me-2 text-primary"></i>{{ inst.name }}</p>
+        </div>
+        <a href="javascript:history.back()" class="btn btn-light border shadow-sm">
+            <i class="fas fa-arrow-left me-2"></i> Back to List
+        </a>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4">
+            <div class="row g-3">
+                <div class="col-md-5">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0 text-muted"><i class="fas fa-search"></i></span>
+                        <input type="text" id="studentSearch" class="form-control border-start-0 ps-0" placeholder="Search by name or roll number...">
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <select id="courseFilter" class="form-select">
+                        <option value="">All Courses/Classes</option>
+                        {% set courses = [] %}
+                        {% for s in students %}
+                            {% if s.class_name and s.class_name not in courses %}
+                                {% set _ = courses.append(s.class_name) %}
+                                <option value="{{ s.class_name }}">{{ s.class_name }}</option>
+                            {% elif s.class_course and s.class_course not in courses %}
+                                {% set _ = courses.append(s.class_course) %}
+                                <option value="{{ s.class_course }}">{{ s.class_course }}</option>
+                            {% elif s.course_name and s.course_name not in courses %}
+                                {% set _ = courses.append(s.course_name) %}
+                                <option value="{{ s.course_name }}">{{ s.course_name }}</option>
+                            {% endif %}
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <select id="sectionFilter" class="form-select">
+                        <option value="">All Sections/Semesters</option>
+                        {% set sections = [] %}
+                        {% for s in students %}
+                            {% if s.section and s.section not in sections %}
+                                {% set _ = sections.append(s.section) %}
+                                <option value="{{ s.section }}">{{ s.section }}</option>
+                            {% elif s.section_semester and s.section_semester not in sections %}
+                                {% set _ = sections.append(s.section_semester) %}
+                                <option value="{{ s.section_semester }}">{{ s.section_semester }}</option>
+                            {% elif s.semester and s.semester not in sections %}
+                                {% set _ = sections.append(s.semester) %}
+                                <option value="{{ s.semester }}">{{ s.semester }}</option>
+                            {% endif %}
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4" id="studentGrid">
+        {% for student in students %}
+        <div class="col-md-4 student-card" 
+             data-name="{{ student.name|lower }}" 
+             data-roll="{{ (student.roll_number or student.admission_no)|lower }}"
+             data-course="{{ (student.class_name or student.class_course or student.course_name or '')|lower }}"
+             data-section="{{ (student.section or student.section_semester or student.semester or '')|lower }}">
+            <div class="card h-100 border-0 shadow-sm rounded-4 hover-lift text-center p-4">
+                <div class="mb-3">
+                    <img src="https://ui-avatars.com/api/?name={{ student.name }}&background=4361ee&color=fff&size=80" 
+                         class="rounded-circle shadow-sm" alt="Student">
+                </div>
+                <h5 class="fw-bold text-dark mb-1">{{ student.name }}</h5>
+                <p class="text-muted extra-small mb-3">Roll/Adm: <strong>{{ student.roll_number or student.admission_no or '-' }}</strong></p>
+                
+                <div class="p-2 bg-light rounded-3 mb-4">
+                    <div class="row g-0 small">
+                        <div class="col-6 border-end">
+                            <span class="text-muted d-block extra-small">Class</span>
+                            <span class="fw-bold">{{ student.class_name or student.class_course or '-' }}</span>
+                        </div>
+                        <div class="col-6">
+                            <span class="text-muted d-block extra-small">Section</span>
+                            <span class="fw-bold">{{ student.section or student.section_semester or '-' }}</span>
+                        </div>
+                    </div>
+                    {% if student.course_name or student.semester %}
+                    <div class="row g-0 small mt-2">
+                        {% if student.course_name %}
+                        <div class="col-6 border-end">
+                            <span class="text-muted d-block extra-small">Course</span>
+                            <span class="fw-bold">{{ student.course_name }}</span>
+                        </div>
+                        {% endif %}
+                        {% if student.semester %}
+                        <div class="col-6">
+                            <span class="text-muted d-block extra-small">Semester</span>
+                            <span class="fw-bold">{{ student.semester }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <a href="{{ url_for('student_confirm', student_id=student.id) }}" class="btn btn-outline-primary w-100 rounded-pill shadow-sm">
+                    Select Account
+                </a>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12 text-center py-5">
+            <div class="p-5 bg-light rounded-4 border dashed">
+                <i class="fas fa-user-graduate fa-4x mb-3 text-muted opacity-25"></i>
+                <p class="text-muted">No students found in this institution's directory.</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+const searchInput = document.getElementById('studentSearch');
+const courseFilter = document.getElementById('courseFilter');
+const sectionFilter = document.getElementById('sectionFilter');
+const cards = document.querySelectorAll('.student-card');
+
+function filterStudents() {
+    const term = searchInput.value.toLowerCase();
+    const course = courseFilter.value.toLowerCase();
+    const section = sectionFilter.value.toLowerCase();
+
+    cards.forEach(card => {
+        const nameMatch = card.dataset.name.includes(term) || card.dataset.roll.includes(term);
+        const courseMatch = !course || card.dataset.course === course;
+        const sectionMatch = !section || card.dataset.section === section;
+
+        card.style.display = (nameMatch && courseMatch && sectionMatch) ? 'block' : 'none';
+    });
+}
+
+searchInput?.addEventListener('input', filterStudents);
+courseFilter?.addEventListener('change', filterStudents);
+sectionFilter?.addEventListener('change', filterStudents);
+</script>
+{% endblock %}

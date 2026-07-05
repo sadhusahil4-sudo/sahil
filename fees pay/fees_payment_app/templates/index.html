@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}FeesPay - Complete Institution Fee Management{% endblock %}
+
+{% block content %}
+<div class="container py-5 animate-fade-in">
+    <div class="row align-items-center py-5">
+        <div class="col-lg-6 mb-5 mb-lg-0">
+            <span class="badge bg-primary-light text-primary mb-3 px-3 py-2 fw-bold text-uppercase" style="background: rgba(67, 97, 238, 0.1);">Fintech for Education</span>
+            <h1 class="display-3 fw-800 mb-4" style="line-height: 1.1;">Smart <span class="text-primary">Fee Payments</span> for Modern Institutions</h1>
+            <p class="lead mb-5 text-muted" style="font-size: 1.25rem;">A secure, transparent, and professional platform designed for schools and colleges to manage collections with ease.</p>
+            <div class="d-flex gap-3">
+                <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg px-4 py-3 shadow">Get Started Now</a>
+                <a href="{{ url_for('login') }}" class="btn btn-outline-dark btn-lg px-4 py-3">Institution Login</a>
+                <a href="{{ url_for('student_portal') }}" class="btn btn-outline-primary btn-lg px-4 py-3">Student Portal</a>
+            </div>
+            
+            <div class="mt-5 d-flex align-items-center gap-4 text-muted small">
+                <div><i class="fas fa-check-circle text-success me-2"></i>Multi-Tenant</div>
+                <div><i class="fas fa-check-circle text-success me-2"></i>Secure SSL</div>
+                <div><i class="fas fa-check-circle text-success me-2"></i>Cloud Based</div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="text-center">
+                <div class="bg-light p-5 rounded-4 shadow-lg">
+                    <i class="fas fa-receipt fa-5x text-primary mb-4"></i>
+                    <h3 class="fw-bold text-dark mb-2">Professional Fee Management</h3>
+                    <p class="text-muted">Simple, secure, and efficient fee collection</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-5 pt-5 g-4">
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm p-4 hover-lift">
+                <div class="card-body">
+                    <div class="bg-primary-light text-primary p-3 rounded-3 d-inline-block mb-4" style="background: rgba(67, 97, 238, 0.1);">
+                        <i class="fas fa-university fa-2x"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3">Multi-Institution</h4>
+                    <p class="text-muted">Scale your operations. Manage multiple campuses from a single centralized platform with granular controls.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm p-4 hover-lift">
+                <div class="card-body">
+                    <div class="bg-primary-light text-primary p-3 rounded-3 d-inline-block mb-4" style="background: rgba(67, 97, 238, 0.1);">
+                        <i class="fas fa-shield-alt fa-2x"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3">Military-Grade Security</h4>
+                    <p class="text-muted">Your data is safe with us. We use industry-standard encryption and secure session management for every transaction.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm p-4 hover-lift">
+                <div class="card-body">
+                    <div class="bg-primary-light text-primary p-3 rounded-3 d-inline-block mb-4" style="background: rgba(67, 97, 238, 0.1);">
+                        <i class="fas fa-chart-pie fa-2x"></i>
+                    </div>
+                    <h4 class="fw-bold mb-3">Real-time Analytics</h4>
+                    <p class="text-muted">Get instant insights. Track collection trends, pending dues, and financial health with interactive dashboards.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.fw-800 { font-weight: 800; }
+.hover-lift { transition: transform 0.3s ease; }
+.hover-lift:hover { transform: translateY(-10px); }
+</style>
+{% endblock %}

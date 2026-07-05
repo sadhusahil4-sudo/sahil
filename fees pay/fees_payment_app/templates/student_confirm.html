@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Confirm Account - {{ student.name }}{% endblock %}
+
+{% block content %}
+<div class="auth-bg">
+    <div class="auth-card animate-fade-in shadow-lg">
+        <div class="text-center mb-4">
+            <div class="auth-logo bg-primary text-white">
+                <i class="fas fa-user-check"></i>
+            </div>
+            <h3 class="fw-bold mt-3">Confirm Your Account</h3>
+            <p class="text-muted small">Please verify the details below are correct</p>
+        </div>
+        
+        <div class="p-4 bg-light rounded-4 mb-4 border border-primary-light">
+            <div class="text-center mb-3">
+                <img src="https://ui-avatars.com/api/?name={{ student.name }}&background=4361ee&color=fff&size=64" class="rounded-circle shadow-sm mb-2" alt="Avatar">
+                <h5 class="fw-bold text-dark mb-0">{{ student.name }}</h5>
+                <span class="badge bg-primary-light text-primary small px-3">Roll: {{ student.roll_number or student.admission_no }}</span>
+            </div>
+            <hr class="opacity-10">
+            <div class="row g-2 small">
+                <div class="col-5 text-muted">Institution:</div>
+                <div class="col-7 fw-bold text-dark">{{ student.inst_name }}</div>
+                
+                <div class="col-5 text-muted">Class:</div>
+                <div class="col-7 fw-bold text-dark">{{ student.class_name or student.class_course or '-' }}</div>
+                
+                {% if student.course_name %}
+                <div class="col-5 text-muted">Course:</div>
+                <div class="col-7 fw-bold text-dark">{{ student.course_name }}</div>
+                {% endif %}
+                
+                <div class="col-5 text-muted">Section:</div>
+                <div class="col-7 fw-bold text-dark">{{ student.section or student.section_semester or '-' }}</div>
+                
+                {% if student.semester %}
+                <div class="col-5 text-muted">Semester:</div>
+                <div class="col-7 fw-bold text-dark">{{ student.semester }}</div>
+                {% endif %}
+                
+                <div class="col-5 text-muted">Parent Name:</div>
+                <div class="col-7 fw-bold text-dark">{{ student.parent_name }}</div>
+            </div>
+        </div>
+
+        <form action="{{ url_for('student_portal_dashboard', student_id=student.id) }}" method="POST">
+            <div class="mb-4">
+                <label for="verify_val" class="form-label fw-bold">Verification (Required)</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0 text-muted"><i class="fas fa-key"></i></span>
+                    <input type="text" class="form-control border-start-0 ps-0" id="verify_val" name="verify_val" 
+                           placeholder="Enter Mobile No or DOB (YYYY-MM-DD)" required>
+                </div>
+                <p class="extra-small text-muted mt-2"><i class="fas fa-info-circle me-1"></i>For your security, please verify your registered contact info.</p>
+            </div>
+            
+            <div class="d-grid gap-2">
+                <button type="submit" class="btn btn-primary btn-lg shadow rounded-pill py-3">
+                    Continue to Dashboard <i class="fas fa-arrow-right ms-2"></i>
+                </button>
+                <a href="javascript:history.back()" class="btn btn-link text-muted small text-decoration-none mt-2">
+                    <i class="fas fa-times me-1"></i> Not my account? Go back
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
